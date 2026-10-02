@@ -227,6 +227,9 @@ func Save(next Settings, expected string) (Settings, error) {
 	if err := validate(next); err != nil {
 		return Settings{}, err
 	}
+	if err := validateModelCatalog(next); err != nil {
+		return Settings{}, err
+	}
 	dir := filepath.Dir(settingsFile())
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return Settings{}, err
@@ -257,6 +260,9 @@ func Save(next Settings, expected string) (Settings, error) {
 		presets["ordinary"] = old.Presets["ordinary"]
 		next.Presets = presets
 		if err := validate(next); err != nil {
+			return Settings{}, err
+		}
+		if err := validateModelCatalog(next); err != nil {
 			return Settings{}, err
 		}
 	}
@@ -447,6 +453,9 @@ func PreviewImport(preset, source string) (ImportPreview, error) {
 	if err = validate(s); err != nil {
 		return result, err
 	}
+	if err = validateModelCatalog(s); err != nil {
+		return result, err
+	}
 	return result, nil
 }
 func sortedKeys(values map[string]any) []string {
@@ -588,6 +597,12 @@ func Dispatch(operation string, args json.RawMessage) (any, error) {
 		}
 		skills, err := Skills()
 		return map[string]any{"settings": s, "skills": skills, "provider": "codex", "applyTo": "new-sessions"}, err
+	case "agent.models":
+		models, err := Models()
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"models": models}, nil
 	case "agent.save":
 		var input struct {
 			Settings Settings `json:"settings"`
@@ -615,6 +630,9 @@ func Dispatch(operation string, args json.RawMessage) (any, error) {
 			return nil, err
 		}
 		if err := validate(input.Settings); err != nil {
+			return nil, err
+		}
+		if err := validateModelCatalog(input.Settings); err != nil {
 			return nil, err
 		}
 		p, ok := input.Settings.Presets[input.Preset]

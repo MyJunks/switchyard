@@ -58,7 +58,7 @@ func Record(operation, code string) error {
 func canonicalOperation(operation string) string {
 	switch operation {
 	case "system.status", "runtime.list", "runtime.status",
-		"agent.get", "agent.save", "agent.preview", "agent.previewImport", "agent.inspect",
+		"agent.get", "agent.models", "agent.save", "agent.preview", "agent.previewImport", "agent.inspect",
 		"connections.get", "connections.save", "connections.credential.put", "connections.credential.revoke", "connections.verify", "connections.environment.verify",
 		"knowledge.scopes", "knowledge.context", "knowledge.tick", "knowledge.list", "knowledge.resolve", "knowledge.get", "knowledge.save", "knowledge.graph", "knowledge.attachment", "knowledge.jobs", "knowledge.runJob",
 		"history.list", "history.get", "history.continuation", "history.attachment",

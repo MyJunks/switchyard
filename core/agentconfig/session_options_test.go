@@ -4,13 +4,14 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/pelletier/go-toml/v2"
 )
 
 func TestSessionOptionsMaterializeOnlyTaskSnapshot(t *testing.T) {
-	t.Setenv("HQ_DATA_ROOT", t.TempDir())
+	fixture(t)
 	settings, err := Read()
 	if err != nil {
 		t.Fatal(err)
@@ -61,7 +62,7 @@ func TestSessionOptionsMaterializeOnlyTaskSnapshot(t *testing.T) {
 }
 
 func TestSessionOptionsRejectSecretsUnknownMCPAndInvalidPreferences(t *testing.T) {
-	t.Setenv("HQ_DATA_ROOT", t.TempDir())
+	fixture(t)
 	for _, raw := range []string{`{"v":1,"auth":{}}`, `{"v":1,"mcpSelection":{"v":1,"managedServersEnabled":true,"forceIncludeServerIds":["foreign"],"forceExcludeServerIds":[]}}`, `{"v":1,"model":"../host"}`, `{"v":1,"permissionMode":"unchecked"}`, `{"v":2}`, `{"v":1} {"v":1}`} {
 		t.Run(raw, func(t *testing.T) {
 			options, err := ParseSessionOptions(raw)
@@ -83,5 +84,31 @@ func TestSessionOptionsRejectSecretsUnknownMCPAndInvalidPreferences(t *testing.T
 	json.Unmarshal(raw, &encoded)
 	if encoded["model"] != "" {
 		t.Fatal("empty override omitted")
+	}
+}
+
+func TestSessionOptionsValidateModelAndEffortAgainstCatalogBeforeLaunch(t *testing.T) {
+	fixture(t)
+	options, err := ParseSessionOptions(`{"v":1,"model":"missing-model"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Materialize("work", filepath.Join(t.TempDir(), "task"), options); err == nil || !strings.Contains(err.Error(), "HQ_SESSION_MODEL_UNAVAILABLE") {
+		t.Fatalf("unknown launch model accepted: %v", err)
+	}
+	options, err = ParseSessionOptions(`{"v":1,"effort":"mystery"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Materialize("work", filepath.Join(t.TempDir(), "task"), options); err == nil || !strings.Contains(err.Error(), "HQ_SESSION_EFFORT_UNAVAILABLE") {
+		t.Fatalf("unknown launch effort accepted: %v", err)
+	}
+	options, err = ParseSessionOptions(`{"v":1,"model":"session-model","effort":"ultra"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	effective, err := Materialize("work", filepath.Join(t.TempDir(), "task"), options)
+	if err != nil || effective.Model != "session-model" || effective.Effort != "ultra" {
+		t.Fatalf("known model and effort rejected: %+v %v", effective, err)
 	}
 }

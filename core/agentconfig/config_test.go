@@ -11,6 +11,7 @@ import (
 func fixture(t *testing.T) {
 	t.Helper()
 	t.Setenv("HQ_DATA_ROOT", t.TempDir())
+	fakeCodex(t, fixtureCatalog, "single")
 	skills := t.TempDir()
 	t.Setenv("HQ_SKILLS_ROOT", skills)
 	if err := os.MkdirAll(filepath.Join(skills, "source-ingest"), 0700); err != nil {
@@ -112,5 +113,54 @@ func TestRejectsSkillTraversalAndSymlinkEscape(t *testing.T) {
 	s.Presets["work"] = p
 	if _, err := Save(s, s.Revision); err == nil {
 		t.Fatal("external symlink skill accepted")
+	}
+}
+
+func TestSaveValidatesModelsAgainstLiveCatalog(t *testing.T) {
+	fixture(t)
+	s, _ := Read()
+	work := s.Presets["work"]
+	work.Model = "missing-model"
+	s.Presets["work"] = work
+	if _, err := Save(s, s.Revision); err == nil || !strings.Contains(err.Error(), "HQ_AGENT_MODEL_UNAVAILABLE") {
+		t.Fatalf("unknown model accepted: %v", err)
+	}
+	s, _ = Read()
+	work = s.Presets["work"]
+	work.Model = "gpt-5.6-sol"
+	work.Effort = "mystery"
+	s.Presets["work"] = work
+	if _, err := Save(s, s.Revision); err == nil || !strings.Contains(err.Error(), "HQ_AGENT_EFFORT_UNAVAILABLE") {
+		t.Fatalf("unknown effort accepted: %v", err)
+	}
+	s, _ = Read()
+	work = s.Presets["work"]
+	work.Model = "gpt-5.6-sol"
+	work.Effort = "xhigh"
+	s.Presets["work"] = work
+	saved, err := Save(s, s.Revision)
+	if err != nil || saved.Presets["work"].Effort != "xhigh" {
+		t.Fatalf("valid model and effort rejected: %v", err)
+	}
+}
+
+func TestDispatchAgentModelsReturnsCatalog(t *testing.T) {
+	fixture(t)
+	result, err := Dispatch("agent.models", json.RawMessage(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	models, ok := result.(map[string]any)["models"].([]ModelInfo)
+	if !ok {
+		t.Fatalf("wrong result shape: %+v", result)
+	}
+	found := false
+	for _, m := range models {
+		if m.ID == "gpt-test" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("fixture model missing from catalog: %+v", models)
 	}
 }

@@ -134,6 +134,9 @@ func (options SessionOptions) apply(preset string, effective Effective) (Effecti
 	if err = validate(settings); err != nil {
 		return effective, err
 	}
+	if err = validateAgainstCatalog(effective.Model, effective.Effort, "HQ_SESSION_MODEL_UNAVAILABLE", "HQ_SESSION_EFFORT_UNAVAILABLE"); err != nil {
+		return effective, err
+	}
 	effective.Source = "hq-session"
 	return effective, nil
 }

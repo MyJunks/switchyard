@@ -68,3 +68,33 @@ func TestUnavailableAuditPreventsMutation(t *testing.T) {
 		t.Fatal("mutation executed before audit availability was established")
 	}
 }
+
+func TestAgentModelsServesCatalog(t *testing.T) {
+	t.Setenv("HQ_DATA_ROOT", t.TempDir())
+	dir := t.TempDir()
+	script := filepath.Join(dir, "codex")
+	command := "#!/bin/sh\nwhile IFS= read -r line; do\n  case \"$line\" in\n    *'\"method\":\"initialize\"'*) printf '{\"id\":1,\"result\":{}}\\n' ;;\n    *'\"method\":\"model/list\"'*) printf '{\"id\":2,\"result\":{\"data\":[{\"id\":\"control-model\",\"displayName\":\"Control\",\"supportedReasoningEfforts\":[{\"reasoningEffort\":\"high\"}]}],\"nextCursor\":\"\"}}\\n' ;;\n  esac\ndone\n"
+	if err := os.WriteFile(script, []byte(command), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HQ_CODEX_BINARY", script)
+	var out bytes.Buffer
+	if err := Serve(strings.NewReader(`{"v":1,"operation":"agent.models","args":{}}`), &out); err != nil {
+		t.Fatal(err)
+	}
+	var response struct {
+		OK     bool `json:"ok"`
+		Result struct {
+			Models []struct {
+				ID      string   `json:"id"`
+				Efforts []string `json:"efforts"`
+			} `json:"models"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &response); err != nil {
+		t.Fatal(err)
+	}
+	if !response.OK || len(response.Result.Models) != 1 || response.Result.Models[0].ID != "control-model" || len(response.Result.Models[0].Efforts) != 1 || response.Result.Models[0].Efforts[0] != "high" {
+		t.Fatalf("unexpected response: %s", out.String())
+	}
+}

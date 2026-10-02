@@ -6,6 +6,12 @@ check. Runtime homes are derived for new sessions; active sessions retain their
 configuration. The private desired settings file is
 `$HQ_DATA_ROOT/settings/agent.json` (0600).
 
+`agent.models` returns the read-only model catalog (ids, display names and
+supported reasoning efforts) queried from the installed Codex app-server.
+Saving settings, previewing imports and launching sessions with an overlay all
+reject models or reasoning efforts missing from that catalog; a catalog that
+cannot be read fails closed.
+
 Portable fields include model, reasoning effort, service tier, approval reviewer,
 web search, JavaScript REPL preference, network policy, instructions, selected
 skills, managed hooks and MCP definitions. MCP supports either a task-local

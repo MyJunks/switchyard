@@ -1,15 +1,10 @@
 package agentconfig
 
 import (
-	"bufio"
-	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"time"
 )
 
 // Inspect asks the installed Codex app server to read a freshly materialized
@@ -63,79 +58,15 @@ func inspect(preset string, draft *Settings) (any, error) {
 	if err = os.WriteFile(filepath.Join(home, "config.toml"), rawConfig, 0600); err != nil {
 		return nil, err
 	}
-	userHome, _ := os.UserHomeDir()
-	authHome := os.Getenv("HQ_CODEX_AUTH_HOME")
-	if authHome == "" {
-		authHome = filepath.Join(userHome, ".codex")
-	}
-	authFile := os.Getenv("HQ_CODEX_AUTH_FILE")
-	if authFile == "" {
-		authFile = filepath.Join(authHome, "auth.json")
-	}
-	if raw, e := os.ReadFile(authFile); e == nil {
-		if e = os.WriteFile(filepath.Join(home, "auth.json"), raw, 0600); e != nil {
-			return nil, e
-		}
-	} else if !os.IsNotExist(e) {
-		return nil, errors.New("HQ_CODEX_AUTH_UNAVAILABLE")
-	}
-	binary := os.Getenv("HQ_CODEX_BINARY")
-	if binary == "" {
-		binary = filepath.Join(userHome, ".happier/tools/providers/codex/current/bin/codex")
-	}
-	if !filepath.IsAbs(binary) {
-		return nil, errors.New("HQ_CODEX_EXECUTABLE_INVALID")
-	}
-	// This is a bounded diagnostic, not a session lease. The machine transport's
-	// normal request deadline remains the outer owner; no model turn runs here.
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, binary, "app-server", "--listen", "stdio://")
-	cmd.Dir = temp
-	cmd.Env = []string{"HOME=" + temp, "CODEX_HOME=" + home, "PATH=/usr/local/bin:/usr/bin:/bin", "LANG=C.UTF-8"}
-	input, err := cmd.StdinPipe()
+	server, err := launchCodexServer(temp, home)
 	if err != nil {
 		return nil, err
 	}
-	output, err := cmd.StdoutPipe()
-	if err != nil {
+	defer server.Close()
+	if err = server.handshake(); err != nil {
 		return nil, err
 	}
-	cmd.Stderr = io.Discard
-	if err = cmd.Start(); err != nil {
-		return nil, errors.New("HQ_CODEX_UNAVAILABLE")
-	}
-	defer func() { input.Close(); _ = cmd.Process.Kill(); _ = cmd.Wait() }()
-	scanner := bufio.NewScanner(output)
-	scanner.Buffer(make([]byte, 64*1024), 8*1024*1024)
-	encoder := json.NewEncoder(input)
-	request := func(id int, method string, params any) (map[string]any, error) {
-		if err := encoder.Encode(map[string]any{"id": id, "method": method, "params": params}); err != nil {
-			return nil, err
-		}
-		for scanner.Scan() {
-			var message struct {
-				ID     int             `json:"id"`
-				Result map[string]any  `json:"result"`
-				Error  json.RawMessage `json:"error"`
-			}
-			if json.Unmarshal(scanner.Bytes(), &message) != nil || message.ID != id {
-				continue
-			}
-			if len(message.Error) > 0 && string(message.Error) != "null" {
-				return nil, errors.New("HQ_CODEX_CONFIG_REJECTED")
-			}
-			return message.Result, nil
-		}
-		return nil, errors.New("HQ_CODEX_CHECK_FAILED")
-	}
-	_, err = request(1, "initialize", map[string]any{"clientInfo": map[string]any{"name": "hq", "version": "1"}, "capabilities": map[string]any{"experimentalApi": true}})
-	if err != nil {
-		return nil, err
-	}
-	if err = encoder.Encode(map[string]any{"method": "initialized"}); err != nil {
-		return nil, err
-	}
+	request := server.request
 	config, err := request(2, "config/read", map[string]any{"includeLayers": false})
 	if err != nil {
 		return nil, err
