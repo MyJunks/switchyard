@@ -46,6 +46,10 @@ by `world` and `$PROKECTFILES_ROOT`.
   head named `refs/heads/<branch>`. Create it as the task user using
   `git bundle create <bundle-file> refs/heads/<branch>`. HQ verifies/imports its
   objects in a private temporary bare repository and performs a non-forced push.
+  Serialize the request to a file and call
+  `hq runner broker git.push --json-file /tmp/push.json`, or send JSON on stdin
+  with `--json-file -`. Do not pass bundle base64 in argv: the operating system
+  can reject a single argument long before the broker's bundle limit is reached.
 - `git.pr.create {branch,title,body}` and `git.pr.update {number,title,body}` use
   JSON hosting APIs. Body text is never interpreted by a shell. Updates are
   restricted to the mapped repository, its working branches and configured
@@ -59,7 +63,10 @@ branches are rejected for writes. GitHub rules must be readable, and any
 applicable rule conservatively blocks branch publication. GitLab protected
 branch wildcards are checked. Merge, delete-ref, force-push and arbitrary Git
 commands are not operations. Read access, branch publication and PR/MR access
-are separate policy bits. The hosting credential must also enforce the desired
+are separate policy bits. GitHub's exact paid-feature-unavailable response is
+accepted only for a confirmed private github.com repository; authentication
+errors, unreadable metadata and all active rules still deny publication.
+The hosting credential must also enforce the desired
 permissions, since HQ does not establish the provider's actual token scope.
 
 Service Git receives a closed environment, disabled hooks/helpers/global config,
@@ -73,6 +80,26 @@ responses are capped at 2 MiB and encoded queries at 2048 bytes. Prod credential
 insertion, verification and task requests fail before network access. A future
 provider-specific connector must establish infrastructure read-only rights;
 a successful GET or an owner checkbox is not that proof. Dev/Stage currently
-support only constrained read HTTP requests; deployment, SQL and SSH connectors
-are unsupported. JSON response keys and values are decoded before credential
+support only constrained read HTTP requests. SQL is unsupported. JSON response keys and values are decoded before credential
 redaction; credentials are never intentionally forwarded to tasks.
+
+## Repository SSH targets
+
+Owner operations `connections.ssh.get {companyId}`, `connections.ssh.save
+{companyId,revision,target}` and `connections.ssh.key
+{companyId,revision,targetId}` manage a separate revisioned `ssh-targets.json`.
+A target has `id`, `repoId`, public numeric `host`, `port`, `user`, `hostKey`
+(SSH public key type and base64 value), and `enabled`. Register disabled, generate
+the broker's dedicated key, install its public half on the intended VPS, pin the
+server host key through the owner, then enable. Key generation is idempotent and
+returns only the public key. Setting `enabled:false` disables broker access; it
+does not remove the public key from the remote server.
+
+Tasks use `ssh.list {}` and `ssh.exec {targetId,script,timeoutSeconds?}`. The
+trusted task binding must match the exact registered repository. Host/user/key
+overrides and owner operations are rejected. Scripts are passed over stdin to
+the remote `sh -s`; the broker does not evaluate them. Each call is limited to
+90 seconds, 256 KiB of script and 1 MiB per output stream. Read `exitCode`,
+`timedOut` and `truncated` in the result. A timeout closes SSH but cannot promise
+that every remote descendant stopped; start long deployments as remote jobs
+and poll their status. No management socket or private key is mounted in tasks.

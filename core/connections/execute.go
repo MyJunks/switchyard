@@ -40,6 +40,9 @@ func Execute(ctx context.Context, binding Binding, operation string, args json.R
 	// Keep the configuration lock through the remote operation: a successful
 	// revocation or policy save must not be followed by a queued stale write.
 	return locked(binding.CompanyID, func(dir string, c Config) (any, error) {
+		if strings.HasPrefix(operation, "ssh.") {
+			return executeSSH(ctx, dir, binding, operation, args)
+		}
 		if err := validate(c); err != nil {
 			return nil, err
 		}

@@ -58,7 +58,7 @@ func request(ctx context.Context, method, target, token string, body any) ([]byt
 		data = redactResponse(data, token)
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return nil, res.StatusCode, fmt.Errorf("hosting request returned HTTP %d", res.StatusCode)
+		return data, res.StatusCode, fmt.Errorf("hosting request returned HTTP %d", res.StatusCode)
 	}
 	return data, res.StatusCode, nil
 }
@@ -121,6 +121,7 @@ func repoURL(g GitConnection, r Repository) string {
 type remoteRepo struct {
 	DefaultBranch string `json:"default_branch"`
 	Archived      bool   `json:"archived"`
+	Private       bool   `json:"private"`
 }
 
 func getRepo(ctx context.Context, g GitConnection, r Repository, token string) (remoteRepo, error) {
@@ -174,8 +175,19 @@ func protectedRemote(ctx context.Context, g GitConnection, r Repository, branch,
 		}
 	}
 	if g.Provider == "github" {
-		data, _, err = request(ctx, "GET", repoURL(g, r)+"/rules/branches/"+url.PathEscape(branch), token, nil)
+		data, status, err = request(ctx, "GET", repoURL(g, r)+"/rules/branches/"+url.PathEscape(branch), token, nil)
 		if err != nil {
+			// GitHub Free private repositories cannot have rulesets. This exact
+			// product-availability response is distinct from an authorization error.
+			var failure struct {
+				Message string `json:"message"`
+			}
+			if g.Host == "https://github.com" && status == http.StatusForbidden && json.Unmarshal(data, &failure) == nil && failure.Message == "Upgrade to GitHub Pro or make this repository public to enable this feature." {
+				repo, readErr := getRepo(ctx, g, r, token)
+				if readErr == nil && repo.Private {
+					return nil
+				}
+			}
 			return fmt.Errorf("cannot verify branch rules: %w", err)
 		}
 		var rules []json.RawMessage

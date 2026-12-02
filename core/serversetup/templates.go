@@ -46,7 +46,7 @@ Wants=network-online.target
 Type=simple
 KillMode=process
 WorkingDirectory=` + home + `
-ExecStart=/usr/local/lib/hq/current/cli/happier daemon start-sync
+ExecStart=/usr/local/lib/hq/current/cli/happier daemon start-sync --takeover
 Restart=on-failure
 RestartSec=5
 Environment=HAPPIER_DAEMON_WAIT_FOR_AUTH=1
@@ -59,7 +59,8 @@ WantedBy=default.target
 	dropin := `[Service]
 KillMode=process
 ExecStart=
-ExecStart=/usr/local/lib/hq/current/cli/happier daemon start-sync
+ExecStart=/usr/local/lib/hq/current/cli/happier daemon start-sync --takeover
+Environment=HAPPIER_DAEMON_STARTUP_SOURCE=background-service
 Environment=HOME=` + home + `
 Environment=XDG_RUNTIME_DIR=` + runtimeDir + `
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=` + runtimeDir + `/bus

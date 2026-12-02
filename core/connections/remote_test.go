@@ -98,6 +98,43 @@ func TestRemoteDefaultAndProtectedBranchesCannotBePublished(t *testing.T) {
 		})
 	}
 }
+
+func TestGitHubRulesUnavailableIsNotAnAuthorizationBypass(t *testing.T) {
+	c := setup(t)
+	prior := httpTransport
+	t.Cleanup(func() { httpTransport = prior })
+	for _, tc := range []struct {
+		name, body                 string
+		status                     int
+		private, protected, wantOK bool
+	}{
+		{"free private", `{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}`, 403, true, false, true},
+		{"permission denied", `{"message":"Resource not accessible by personal access token"}`, 403, true, false, false},
+		{"unauthenticated", `{"message":"Bad credentials"}`, 401, true, false, false},
+		{"public inconsistent", `{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}`, 403, false, false, false},
+		{"protected", `{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}`, 403, true, true, false},
+		{"active rules", `[{"type":"pull_request"}]`, 200, true, false, false},
+		{"no rules", `[]`, 200, true, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			httpTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if strings.Contains(r.URL.Path, "/rules/") {
+					return response(tc.body, tc.status), nil
+				}
+				if strings.Contains(r.URL.Path, "/branches/") {
+					raw, _ := json.Marshal(map[string]bool{"protected": tc.protected})
+					return response(string(raw), 200), nil
+				}
+				raw, _ := json.Marshal(map[string]any{"default_branch": "main", "private": tc.private})
+				return response(string(raw), 200), nil
+			})
+			err := protectedRemote(context.Background(), c.Git[0], c.Repositories[0], "work/test", "token")
+			if (err == nil) != tc.wantOK {
+				t.Fatalf("unexpected result: %v", err)
+			}
+		})
+	}
+}
 func TestEnvironmentAllowsOnlyNamedConstrainedRequests(t *testing.T) {
 	c := setup(t)
 	c.Environments = []Environment{{ID: "staging", Tier: "stage", Kind: "http", BaseURL: "https://application.example/api", Requests: []Endpoint{{ID: "health", Method: "GET", Path: "/health", Query: map[string]string{"limit": "[1-9][0-9]?"}, Verify: true}}}}

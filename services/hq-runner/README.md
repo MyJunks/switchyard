@@ -98,6 +98,18 @@ comma-separated public infrastructure addresses. Git and environment credentials
 remain in the host broker. `hq runner broker OPERATION JSON` cannot select a
 company or repository.
 
+For large requests, use `hq runner broker OPERATION --json-file request.json`
+or pipe serialized JSON to `hq runner broker OPERATION --json-file -`.
+The file/stdin form avoids operating-system argument limits, accepts up to
+90 MiB of JSON, and cannot be combined with positional JSON. In particular,
+send Git bundles this way instead of passing base64 in an argument.
+
+Owner-registered SSH targets add `ssh.list` and `ssh.exec` to Work repository
+tasks. The broker checks the exact repository binding, enabled state and pinned
+host key, then runs SSH with its own dedicated key and a 90-second deadline.
+The container still has no direct route or SSH key. See
+`core/connections/README.md` for target provisioning and command result fields.
+
 ## Git, history and limits
 
 Git uses a persistent private metadata directory with a generated read-only

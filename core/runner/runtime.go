@@ -223,7 +223,7 @@ func Run(ctx context.Context, directory, preset string, stdin io.Reader, stdout,
 			}
 			operation := req.Operation
 			switch operation {
-			case "context.get", "entity.show", "entity.update", "document.get", "document.save", "memory.capture", "git.read", "git.fetch", "git.push", "git.pr.create", "git.pr.update", "environment.request":
+			case "context.get", "entity.show", "entity.update", "document.get", "document.save", "memory.capture", "git.read", "git.fetch", "git.push", "git.pr.create", "git.pr.update", "environment.request", "ssh.list", "ssh.exec":
 			default:
 				operation = "denied"
 			}

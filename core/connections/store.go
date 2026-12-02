@@ -364,6 +364,9 @@ func readCredential(dir, ref string) (string, error) {
 	return c.Token, nil
 }
 func Dispatch(operation string, args json.RawMessage) (any, error) {
+	if strings.HasPrefix(operation, "connections.ssh.") {
+		return dispatchSSH(operation, args)
+	}
 	var a ownerArgs
 	if err := decode(args, &a); err != nil {
 		return nil, err
