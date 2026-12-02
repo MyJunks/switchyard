@@ -1,0 +1,22 @@
+# Planning template only; not an HQ registry or an access grant.
+version: 2
+company: null
+tracker:
+  provider: null
+  organization_id: null
+  workspace_id: null
+  queue_keys: []
+  board_id: null
+  team_id: null
+  project_ids: []
+  epic_model: null
+  default_sprint_weeks: null
+estimation:
+  gate: before-create
+  unit: human_hours
+  scale: null
+  field: null
+products: {}
+# Per-product entries may override the tracker context after approval.
+# Each entry declares management_scope (managed/context_only), sprint_eligible,
+# and its own tracker/estimation/document locations. Examples are not live scope.
