@@ -2,7 +2,7 @@
 //
 // A company is a directory with .company-config and an SSH identity;
 // a product is a directory with .product-config and cloned
-// repositories. AGENTS.md files are rendered from ~/dotfiles/templates with
+// repositories. AGENTS.md files are rendered from the installed templates with
 // an envsubst-compatible restricted variable list, so the templates stay
 // editable without touching Go.
 package onboard
@@ -18,8 +18,11 @@ import (
 	"github.com/Gerc0g/dotfiles/core/world"
 )
 
-// templatesDir locates ~/dotfiles/templates.
+// templatesDir prefers the templates shipped with the active release.
 func templatesDir() (string, error) {
+	if root := os.Getenv("HQ_TEMPLATES_ROOT"); root != "" {
+		return root, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", fmt.Errorf("resolve home directory: %w", err)
@@ -147,8 +150,7 @@ func Company(opts CompanyOptions, out io.Writer) error {
 export GIT_AUTHOR_EMAIL="%s"
 export GIT_COMMITTER_EMAIL="%s"
 
-# Company-wide secrets will be wired here by the redesigned secrets layer
-# (hq secret is a stub for now). Plaintext secrets never enter git.
+# Keep plaintext secrets out of Git.
 `, co, opts.Email, opts.Email)
 	readme := fmt.Sprintf(`# %s
 
@@ -191,10 +193,10 @@ SSH alias: %s
 
 	fmt.Fprintf(out, "\n✅ Компания %q создана: %s\n\nДальше:\n", co, dir)
 	if vcs != "local" {
-		fmt.Fprintf(out, "  1. Добавь публичный ключ в %s:\n     pbcopy < %s.pub\n  2. Проверь: ssh -T %s\n", vcs, keyPath, sshHost)
+		fmt.Fprintf(out, "  1. Добавь публичный ключ в %s:\n     cat %s.pub\n  2. Проверь: ssh -T %s\n", vcs, keyPath, sshHost)
 	}
 	fmt.Fprintf(out, "  3. cd %s && direnv allow\n", dir)
-	fmt.Fprintf(out, "  4. Заполни TODO интерактивно: onboard %s\n", co)
+	fmt.Fprintf(out, "  4. Заполни TODO: hq entity show %s\n", co)
 	fmt.Fprintf(out, "  5. Создай продукты: new-project %s <product> [repos...]\n", co)
 	return nil
 }

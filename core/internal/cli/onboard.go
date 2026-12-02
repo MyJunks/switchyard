@@ -11,7 +11,7 @@ func newOnboardCmd() *cobra.Command {
 		Short: "Создание компаний, продуктов и репозиториев",
 		Long: "Компания — каталог с .company-config, SSH-идентичностью (один ключ на\n" +
 			"компанию). Продукт — каталог с .product-config и\n" +
-			"клонами репозиториев. AGENTS.md рендерятся из ~/dotfiles/templates.",
+			"клонами репозиториев. AGENTS.md рендерятся из шаблонов HQ.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error { return cmd.Help() },
 	}

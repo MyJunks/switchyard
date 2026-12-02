@@ -22,7 +22,7 @@ func TestLsJSONCatalog(t *testing.T) {
 	repo := filepath.Join(root, "acme", "product", "repo")
 	// An unborn repository can already have a managed orphan worktree. The
 	// catalog must include both it and a second unborn repo with no worktrees.
-	m, err := workspace.New(root, workspace.WithProjectSync(func() {}))
+	m, err := workspace.New(root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +293,7 @@ func lsGit(t *testing.T, dir string, args ...string) {
 
 func TestLsCatalogIncludesOpaqueWorktreeCreationIdentity(t *testing.T) {
 	root := lsFixture(t)
-	m, err := workspace.New(root, workspace.WithProjectSync(func() {}))
+	m, err := workspace.New(root)
 	if err != nil {
 		t.Fatal(err)
 	}

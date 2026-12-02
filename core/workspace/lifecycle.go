@@ -92,10 +92,6 @@ func (m *Manager) Cleanup(opts CleanupOptions) ([]CleanupResult, error) {
 		}
 		results = append(results, CleanupResult{Workspace: w, Removed: true, Reason: "удалён"})
 	}
-
-	if !opts.DryRun {
-		m.syncProjects()
-	}
 	return results, nil
 }
 

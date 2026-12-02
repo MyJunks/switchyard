@@ -8,18 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gerc0g/dotfiles/core/editor"
 	"github.com/Gerc0g/dotfiles/core/world"
 )
 
-// sandbox points the world at a temp root and keeps the editor's project list
-// out of the real one. The real templates are used on purpose: rendering them
-// is most of what this package does, and a fixture copy would drift.
+// sandbox points the world at a temp root and uses the shipped templates.
 func sandbox(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	t.Setenv(world.RootEnv, root)
-	t.Setenv(editor.ProjectsFileEnv, filepath.Join(t.TempDir(), "projects.json"))
 	fakeHome(t)
 	return root
 }
@@ -143,7 +139,8 @@ func fakeHome(t *testing.T) string {
 	}
 
 	home := t.TempDir()
-	target := filepath.Join(home, "dotfiles", "templates")
+	target := filepath.Join(t.TempDir(), "templates")
+	t.Setenv("HQ_TEMPLATES_ROOT", target)
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -53,8 +53,7 @@ Fill only existing placeholders in these exact template sections:
 
 Preserve Testing contract, WikiPedik memory, hierarchy, references, lessons and
 custom prose. Missing Make targets can be proposed separately; this skill does
-not authorize creating a Makefile. Recommend `dev-stack connect` only when
-applicable; do not execute it or any other setup/infra command during filling.
+not authorize creating a Makefile or running infrastructure setup.
 
 ## Product fields
 

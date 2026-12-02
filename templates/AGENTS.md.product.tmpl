@@ -36,15 +36,7 @@ TODO: 2-5 lines ASCII or text. Skip section if repos are independent / simple mo
 - Baseline rules apply: atomic commits, tests in each touched repo.
 - Repo-level `Makefile` targets are the executable test contract. If a product change adds or changes tests, update each affected repo's `Makefile` + `AGENTS.md` commands in the same change.
 - Product-scoped env belongs in product `.envrc`, repo-specific env in repo
-  `.envrc`. Wiring secrets into them returns with the redesigned secrets
-  layer (`hq secret` is a stub for now).
-
-## Platform references
-
-- Git workflow: `~/dotfiles/docs/platform/git-workflow.md`
-- Secrets/env: `~/dotfiles/docs/platform/secrets-env.md`
-- Local infra (dev-stack): `~/dotfiles/services/dev-stack/README.md` (shared dev infra on `$DEV_STACK_HOST`; connect a repo: `dev-stack connect`; live: `dev-stack urls`)
-- ML/quant: `~/dotfiles/docs/platform/ml-quant-workflow.md`
+  `.envrc`. Refer to the company’s chosen secrets backend.
 
 ## Boundaries (product-specific)
 

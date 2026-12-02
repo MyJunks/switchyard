@@ -6,11 +6,12 @@ import (
 
 	"github.com/Gerc0g/dotfiles/core/internal/ui"
 	"github.com/Gerc0g/dotfiles/core/workspace"
+	"github.com/Gerc0g/dotfiles/core/world"
 	"github.com/spf13/cobra"
 )
 
 func newManager(opts ...workspace.Option) (*workspace.Manager, error) {
-	root, err := worldRoot()
+	root, err := world.Root()
 	if err != nil {
 		return nil, err
 	}

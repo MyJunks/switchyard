@@ -213,7 +213,7 @@ func TestHealthPreservesWorktreeContextCollision(t *testing.T) {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
-	manager, err := workspace.New(root, workspace.WithProjectSync(func() {}), workspace.WithWarnings(io.Discard))
+	manager, err := workspace.New(root, workspace.WithWarnings(io.Discard))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,13 +6,13 @@ import (
 	"testing"
 )
 
-func TestSetupRejectsUnknownModeBeforeWorkstationSetup(t *testing.T) {
+func TestSetupRejectsUnknownMode(t *testing.T) {
 	cmd := NewRoot()
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)
 	cmd.SetArgs([]string{"setup", "--mode", "unknown", "--dry-run"})
-	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "workstation or server") {
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "--mode must be server") {
 		t.Fatalf("unexpected mode handling: %v", err)
 	}
 }
@@ -25,10 +25,10 @@ func TestSetupServerRequiresReleaseInputsBeforeLookingUpUser(t *testing.T) {
 	}
 }
 
-func TestSetupDoesNotAcceptServerInputsInWorkstationMode(t *testing.T) {
+func TestSetupDefaultsToServer(t *testing.T) {
 	cmd := NewRoot()
-	cmd.SetArgs([]string{"setup", "--bundle", "/tmp/release", "--dry-run"})
-	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "require --mode server") {
-		t.Fatalf("silently ignored server input: %v", err)
+	cmd.SetArgs([]string{"setup", "--dry-run"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "--bundle and --private-url") {
+		t.Fatalf("server installer did not validate its inputs: %v", err)
 	}
 }

@@ -53,7 +53,6 @@ func newHookCmd() *cobra.Command {
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			home, _ := os.UserHomeDir()
-			wiki.TouchHook(home, agent, "session-start")
 			cwd, err := os.Getwd()
 			if err != nil {
 				return nil
@@ -82,8 +81,6 @@ func newHookCmd() *cobra.Command {
 			"и ничего не ждёт: хук не имеет права держать завершение сессии.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			home, _ := os.UserHomeDir()
-			wiki.TouchHook(home, agent, "session-end")
 			cwd, err := os.Getwd()
 			if err != nil {
 				return nil
@@ -131,7 +128,6 @@ func newHookCmd() *cobra.Command {
 			if err != nil {
 				return nil
 			}
-			wiki.TouchHook(home, agent, "prompt-submit")
 			cwd, err := os.Getwd()
 			if err != nil {
 				return nil

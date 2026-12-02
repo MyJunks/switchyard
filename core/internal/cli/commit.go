@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/Gerc0g/dotfiles/core/workspace"
+	"github.com/Gerc0g/dotfiles/core/world"
 	"github.com/spf13/cobra"
 )
 
@@ -34,7 +35,7 @@ func newCommitCmd() *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			root, err := worldRoot()
+			root, err := world.Root()
 			if err != nil {
 				return err
 			}

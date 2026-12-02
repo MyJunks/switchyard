@@ -37,6 +37,7 @@ type MCP struct {
 }
 
 type Preset struct {
+	Agent             string   `json:"agent,omitempty"`
 	Model             string   `json:"model"`
 	Effort            string   `json:"effort"`
 	ServiceTier       string   `json:"serviceTier,omitempty"`
@@ -88,7 +89,9 @@ func DataRoot() string {
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".local", "share", "hq")
 }
-func skillsRoot() string {
+
+// SkillsRoot locates the release skills used by agent settings and entity tasks.
+func SkillsRoot() string {
 	if root := os.Getenv("HQ_SKILLS_ROOT"); root != "" {
 		return root
 	}
@@ -312,7 +315,7 @@ func EffectiveFor(preset string) (Effective, error) {
 	return Effective{Preset: p, Revision: s.Revision, Source: "hq-preset"}, nil
 }
 func readSkill(name string) ([]byte, error) {
-	root, err := os.OpenRoot(skillsRoot())
+	root, err := os.OpenRoot(SkillsRoot())
 	if err != nil {
 		return nil, err
 	}
@@ -324,7 +327,7 @@ func readSkill(name string) ([]byte, error) {
 	return raw, nil
 }
 func Skills() ([]Skill, error) {
-	entries, err := os.ReadDir(skillsRoot())
+	entries, err := os.ReadDir(SkillsRoot())
 	if os.IsNotExist(err) {
 		return []Skill{}, nil
 	}
@@ -536,7 +539,7 @@ func materialize(effective Effective, destination string) (Effective, error) {
 	if err = os.WriteFile(filepath.Join(destination, "AGENTS.md"), []byte(effective.Instructions+"\n"), 0600); err != nil {
 		return effective, err
 	}
-	root, err := os.OpenRoot(skillsRoot())
+	root, err := os.OpenRoot(SkillsRoot())
 	if err != nil && len(effective.Skills) > 0 {
 		return effective, err
 	}

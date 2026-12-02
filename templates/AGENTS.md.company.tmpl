@@ -3,10 +3,7 @@
 
 ## Context hierarchy
 
-Baseline rules (`~/dotfiles/agent-profiles/BASELINE.md`) are loaded through
-the agent profile. Platform references live in `~/dotfiles/docs/platform/`.
-This file contains only ${CO}-specific context.
-This file = ${CO} specifics only.
+This file contains ${CO}-specific context.
 
 | Path | Read when |
 |---|---|
@@ -59,7 +56,7 @@ Document **only differences** from baseline here. Empty if defaults apply.
 
 - Company creation does not provision a secrets backend. Choose and document
   the backend explicitly when this company needs one.
-- The secrets layer is being redesigned (`hq secret` is a stub). No plaintext
+- No plaintext
   secrets in git; existing credentials and backends remain unchanged.
 - Reference for secrets, direnv, `.envrc`, env vars:
   `~/dotfiles/docs/platform/secrets-env.md`.
@@ -77,18 +74,11 @@ If unsure which repos consume → ask user.
 
 ## Testing contract
 
-- Repo-level `Makefile` targets are the executable contract for humans, agents, and `test-tui`.
+- Repo-level `Makefile` targets are the executable contract for humans and agents.
 - Each runnable repo should expose stable local targets when applicable: `install`, `dev`, `test`, `test-one`, `lint`, `format`, `typecheck`, `verify`.
 - `verify` must stay local and non-destructive: no migrations, deploys, broad cleanup, or external state mutation.
 - When a change adds a test suite, runner, package manager, or quality gate, update the affected repo's `Makefile` and `AGENTS.md` Commands section in the same change.
 - Product-level coordination still applies: run tests in every touched repo and update consumers when contracts change.
-
-## Platform references
-
-- Git workflow: `~/dotfiles/docs/platform/git-workflow.md`
-- Secrets/env: `~/dotfiles/docs/platform/secrets-env.md`
-- Local infra (dev-stack): `~/dotfiles/services/dev-stack/README.md` (shared dev infra on `$DEV_STACK_HOST`; connect a repo: `dev-stack connect`; live: `dev-stack urls`)
-- ML/quant: `~/dotfiles/docs/platform/ml-quant-workflow.md`
 
 ## External references
 

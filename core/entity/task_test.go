@@ -10,7 +10,7 @@ import (
 func installTaskSkill(t *testing.T) string {
 	t.Helper()
 	dotfiles := t.TempDir()
-	t.Setenv("DOTFILES", dotfiles)
+	t.Setenv("HQ_SKILLS_ROOT", filepath.Join(dotfiles, "skills"))
 	path := filepath.Join(dotfiles, "skills", "onboard-agents-md", "SKILL.md")
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		t.Fatal(err)
@@ -74,7 +74,7 @@ func TestTaskValidatesCapabilityScopeAndManualItem(t *testing.T) {
 	if err != nil || len(card.AgentActions) != 1 || card.AgentActions[0].ID != "onboard" {
 		t.Fatalf("missing capability: %+v %v", card.AgentActions, err)
 	}
-	t.Setenv("DOTFILES", t.TempDir())
+	t.Setenv("HQ_SKILLS_ROOT", t.TempDir())
 	card, err = Show(root, "co/app")
 	if err != nil || len(card.AgentActions) != 0 {
 		t.Fatalf("advertised unavailable skill: %+v %v", card.AgentActions, err)

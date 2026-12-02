@@ -280,22 +280,6 @@ func SweepDrain(guards DrainGuards, commit bool) error {
 	return SpawnDrain(best, guards, commit)
 }
 
-// SweepDrainInline is the sweep for a scheduled run, which has nothing to
-// return to and should stay alive for as long as the work takes — launchd
-// tracks a job by its process.
-func SweepDrainInline(guards DrainGuards, commit bool, out io.Writer) error {
-	best, count, err := PickSweepScope(guards)
-	if err != nil {
-		return err
-	}
-	if count == 0 {
-		fmt.Fprintln(out, "разбирать нечего")
-		return nil
-	}
-	LogAutosync("sweep: выбран %s (кандидатов %d)", best, count)
-	return AutoDrain(best, guards, commit, out)
-}
-
 // PickSweepScope returns the scope with the largest inbox that passes the
 // guards, or a zero count when none does.
 func PickSweepScope(guards DrainGuards) (Scope, int, error) {

@@ -13,10 +13,6 @@
 
 Rule: load parent / docs only when task requires.
 
-Baseline rules live in `~/dotfiles/agent-profiles/BASELINE.md` and are loaded
-through the agent profile. Platform references live in
-`~/dotfiles/docs/platform/`; read them only when the task needs that workflow.
-
 ## What this repo does
 
 TODO: 1 sentence — what is this service/library/app.
@@ -32,9 +28,9 @@ TODO: auto-fill from manifest (`pyproject.toml` / `package.json` / `go.mod`).
 
 ## Commands
 
-When present, `Makefile` is the canonical executable interface for humans,
-agents, and `test-tui`. Document existing targets or package scripts; if no
-commands are configured, say so. Propose a missing Makefile separately.
+When present, `Makefile` is the canonical executable interface for humans
+and agents. Document existing targets or package scripts, including when no
+commands are configured. Propose a missing Makefile separately.
 
 - Install: `<cmd>`
 - Dev: `<cmd>`
@@ -50,20 +46,13 @@ commands are configured, say so. Propose a missing Makefile separately.
 - If no automated tests exist yet, document that fact here. Adding a Makefile or test target is a separate implementation task, not a prerequisite for filling context.
 - Optional UI labels live in `.agents/commands.toml`; do not duplicate logic there if a Make target is enough.
 
-## Platform references
-
-- Git workflow: `~/dotfiles/docs/platform/git-workflow.md`
-- Secrets/env: `~/dotfiles/docs/platform/secrets-env.md`
-- Local infra (dev-stack): `~/dotfiles/services/dev-stack/README.md` (canonical; live list: `dev-stack urls`)
-- ML/quant: `~/dotfiles/docs/platform/ml-quant-workflow.md`
-
 ## WikiPedik memory
 
 - Read path is automatic when `docs/knowledge/hot.md` exists: SessionStart injects it into new Codex/Claude sessions.
 - When you find a durable root cause, production gotcha, failed approach, reusable rule, informal decision, or cross-repo invariant, use `lesson-append` to append one structured capture to `docs/knowledge/_inbox.md`.
 - Before the final answer, run a memory checkpoint: if this task produced a durable root cause, production gotcha, failed approach, reusable rule, informal decision, or cross-repo invariant, use `lesson-append`; if not, write nothing.
-- Do not edit curated wiki pages directly (`lessons.md`, `gotchas.md`, `debugging-stories.md`, product/shared pages). Use `wiki sync ${CO}/${PROD}/${REPO}` from the shell for curator review.
-- If `docs/knowledge/_inbox.md` is missing, tell the user to run `wiki bootstrap ${CO} ${PROD} ${REPO}`.
+- Do not edit curated wiki pages directly (`lessons.md`, `gotchas.md`, `debugging-stories.md`, product/shared pages). Use `hq wiki sync ${CO}/${PROD}/${REPO}` for curator review.
+- If `docs/knowledge/_inbox.md` is missing, tell the user to run `hq wiki bootstrap ${CO} ${PROD} ${REPO}`.
 - Skip low-signal notes. A capture must explain what happened, why it happened, and the reusable rule.
 
 ## Key files
@@ -79,9 +68,7 @@ TODO: 5-10 files.
 
 TODO: document only observed local requirements, or explain what is not configured yet.
 
-- Shared dev infra: use **dev-stack** when this repo needs shared services. `dev-stack connect` writes `.envrc` and may create a database; run it only as part of authorized environment setup, not context filling. Check an existing connection with `dev-stack doctor`.
 - Required env: TODO (variable names from tracked examples/config, or confirmed none)
-- Uses dev-stack: TODO (actual required services, none, or not decided)
 - Port: TODO (actual port, or not applicable for a repo without a listening service)
 - Run: TODO (existing command, or no runnable application configured)
 - Health: TODO (existing check, or not applicable; do not assume an HTTP endpoint)
@@ -89,9 +76,8 @@ TODO: document only observed local requirements, or explain what is not configur
 ## Env contract
 
 - Tracked env examples, when present, document required variable names without secret values.
-- The secrets layer is being redesigned (`hq secret` is a stub). Creation
-  does not provision a secrets backend; follow the company's chosen backend
-  and document required variable names without values.
+- Follow the company's chosen secrets backend and document required variable
+  names without values.
 - Agents may document missing env vars, but must not write secret values to
   `.env*`, `.envrc`, docs, logs, or code.
 

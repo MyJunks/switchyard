@@ -63,7 +63,7 @@ func health(root string, s snapshot, p Onboarding, parents []Parent) Health {
 		} else {
 			add("memory", "Память", "ok", "Файл оперативного контекста WikiPedik доступен; актуальность содержания требует проверки.", hot, false)
 		}
-		manager, err := workspace.New(root, workspace.WithProjectSync(func() {}))
+		manager, err := workspace.New(root)
 		if err == nil {
 			var ws []workspace.Workspace
 			ws, err = manager.List()

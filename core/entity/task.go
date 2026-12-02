@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Gerc0g/dotfiles/core/skill"
+	"github.com/Gerc0g/dotfiles/core/agentconfig"
 )
 
 // AgentAction is a capability of this execution machine, not an onboarding state.
@@ -30,11 +30,7 @@ type AgentTask struct {
 const onboardingSkill = "onboard-agents-md"
 
 func onboardingSkillPath() (string, error) {
-	paths, err := skill.DefaultPaths()
-	if err != nil {
-		return "", err
-	}
-	path, err := filepath.Abs(filepath.Join(paths.Source, onboardingSkill, "SKILL.md"))
+	path, err := filepath.Abs(filepath.Join(agentconfig.SkillsRoot(), onboardingSkill, "SKILL.md"))
 	if err != nil {
 		return "", err
 	}

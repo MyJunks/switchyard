@@ -48,9 +48,8 @@ independent repos or no special flow, say so in the existing section; removal
 of this optional section is also supported. Missing evidence is not proof that
 there are no dependencies.
 
-Keep the existing testing and env contract. For an applicable repo, the current
-infra recommendation is `dev-stack connect`, followed by `dev-stack doctor`;
-this walkthrough documents the recommendation and does not execute it.
+Keep the existing testing and env contract. Document shared infrastructure
+when the product or repository already declares it.
 
 The `contracts` item covers all relevant data-flow and conventions content.
 

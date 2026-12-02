@@ -139,4 +139,3 @@ session authorization and the platform Git workflow for any commit request.
 - Templates: `~/dotfiles/templates/AGENTS.md.{company,product,repo}.tmpl`
 - Creation: `hq onboard company`, `hq onboard product`, `hq onboard repo`
 - Card/state contract: `hq entity show`, `hq entity update`
-- Platform rules: `~/dotfiles/agent-profiles/PLATFORM.md`

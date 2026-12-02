@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Gerc0g/dotfiles/core/workspace"
 	"github.com/Gerc0g/dotfiles/core/world"
 )
 
@@ -21,9 +20,7 @@ type ProductOptions struct {
 	Repos     []string
 }
 
-// Product bootstraps a product: AGENTS.md, configs, cloned repos. Shell
-// shortcuts are table-driven (shell/30-projects.zsh) and the company-level
-// function is registered automatically, so no shell code is generated.
+// Product bootstraps a product: AGENTS.md, configs, and cloned repos.
 func Product(opts ProductOptions, out io.Writer) error {
 	ctx, err := productContext(opts, false)
 	if err != nil {
@@ -64,17 +61,8 @@ func Product(opts ProductOptions, out io.Writer) error {
 	}
 
 	fmt.Fprintf(out, "\n✅ %s/%s создан (ns: %s)\n\nДальше:\n", co, prod, ns)
-	fmt.Fprintf(out, "  1. onboard %s %s                    (заполнить TODO в product AGENTS.md)\n", co, prod)
-	fmt.Fprintf(out, "  2. analyze-product %s %s            (опц: deep dive → docs/ARCHITECTURE.md)\n", co, prod)
-	fmt.Fprintln(out, "  3. cd <repo> && onboard              (для каждого репо)")
-	fmt.Fprintln(out, "  4. cd <repo> && dev-stack connect    (подключить к dev-stack)")
-	fmt.Fprintf(out, "  5. %s %s                             (создать worktree и начать работу)\n", co, prod)
-	defaultRepo := ""
-	if len(opts.Repos) == 1 {
-		defaultRepo = opts.Repos[0]
-	}
-	fmt.Fprintf(out, "\nОпционально — короткий алиас в _PROJECT_SHORTCUTS (shell/30-projects.zsh):\n  \"%s:%s:%s:%s\"\n",
-		prod, co, prod, defaultRepo)
+	fmt.Fprintf(out, "  1. hq entity show %s/%s   (проверить контекст продукта)\n", co, prod)
+	fmt.Fprintf(out, "  2. hq workspace start %s %s <repo> <task>\n", co, prod)
 	return nil
 }
 
@@ -191,7 +179,6 @@ func provisionRepos(ctx productSetup, tpl string, opts ProductOptions, out io.Wr
 			fmt.Fprintf(out, "✗ %v\n", failure)
 		}
 	}
-	syncEditor(ctx.root, out)
 	if len(failures) != 0 {
 		return fmt.Errorf("repository setup incomplete; successful work was preserved; retry failed repositories with hq onboard repo %s %s <repo...>: %w", opts.Company, opts.Product, errors.Join(failures...))
 	}
@@ -347,17 +334,4 @@ func seedRepo(tpl, dir, co, prod, repo string, out io.Writer) error {
 		return err
 	}
 	return ensureEnvrc(dir, repoEnvrc, out)
-}
-
-// syncEditor refreshes the editor project list, best effort.
-func syncEditor(workRoot string, out io.Writer) {
-	m, err := workspace.New(workRoot)
-	if err != nil {
-		return
-	}
-	if err := m.SyncEditorProjects(); err != nil {
-		fmt.Fprintf(out, "⚠ VS Code Project Manager sync: %v\n", err)
-		return
-	}
-	fmt.Fprintln(out, "✓ VS Code Project Manager synced")
 }

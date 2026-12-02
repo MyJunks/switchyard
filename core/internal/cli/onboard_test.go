@@ -7,14 +7,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Gerc0g/dotfiles/core/editor"
 	"github.com/Gerc0g/dotfiles/core/world"
 )
 
 func TestOnboardRepoUsesExistingProductWithoutRewritingContext(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv(world.RootEnv, root)
-	t.Setenv(editor.ProjectsFileEnv, filepath.Join(t.TempDir(), "projects.json"))
 	prod := filepath.Join(root, "org", "app")
 	repo := filepath.Join(prod, "repo")
 	if err := os.MkdirAll(repo, 0o755); err != nil {
@@ -58,7 +56,6 @@ func TestOnboardRepoUsesExistingProductWithoutRewritingContext(t *testing.T) {
 func TestOnboardCLIRejectsInvalidCreateArguments(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv(world.RootEnv, root)
-	t.Setenv(editor.ProjectsFileEnv, filepath.Join(t.TempDir(), "projects.json"))
 	for _, args := range [][]string{
 		{"onboard", "company", "../escape", "local", "org"},
 		{"onboard", "product", "org", "../escape"},

@@ -90,16 +90,11 @@ it contains the vault encryption key.
 
 ## GitHub archive
 
-The Mac's existing `vault-sync` launchd routine retains its stable identifier
-and six-hour schedule. It invokes `hq wiki autocommit`, which records local
-changes and performs a normal push. It must never pull, rebase, force-push or
-restore files into the live Sync vault. A rejected push is a visible failure
-requiring manual reconciliation; local notes and commits remain intact.
-
-The archive is `JustChimera/WikiPedik`, private. The Mac is its sole automatic
-writer. While the Mac is offline, Obsidian Sync continues between the server and
-phone; GitHub snapshots resume when the Mac runs again. Recovery from Git is an
-explicit restore into a separate directory, followed by selective recovery.
+The private Git archive is `JustChimera/WikiPedik`. A separately managed Mac
+can record snapshots and perform a normal push with `hq wiki autocommit`.
+Obsidian Sync continues between the server and phone while the Mac is offline.
+Restore Git snapshots into a separate directory and copy the needed files into
+the vault after review.
 
 ## Maintenance and recovery
 

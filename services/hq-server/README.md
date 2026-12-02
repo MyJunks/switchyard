@@ -14,7 +14,7 @@ python3 services/hq-server/build-bundle.py \
   --relay /path/to/public-relay-runtime \
   --ui /path/to/exported-web \
   --skills /path/to/release-skills \
-  --templates /path/to/dotfiles/templates \
+  --templates /path/to/switchyard/templates \
   --codex /path/to/public-codex-provider-payload \
   --version 2026.09.28.1 --platform linux-amd64 \
   --output /path/to/hq-2026.09.28.1
@@ -35,7 +35,7 @@ and installer reject a missing Prisma client, platform engine or migrations.
 The fresh relay unit selects these release-local resources and sets `PUBLIC_URL`;
 existing relay units and their runtime paths remain intact.
 The templates payload must contain `AGENTS.md.company.tmpl`,
-`AGENTS.md.product.tmpl` and `AGENTS.md.repo.tmpl` from the reviewed dotfiles source.
+`AGENTS.md.product.tmpl` and `AGENTS.md.repo.tmpl` from the reviewed Switchyard source.
 These are public authoring templates; existing company documents are never packed.
 The Codex payload contains its pinned public binaries and resources, including
 executable `codex/bin/codex`. It never contains the Codex home or auth state.
@@ -47,22 +47,19 @@ against the release digest before enabling agent execution.
 
 ## First host
 
-`bootstrap.sh` exposes both installation modes. The server mode provisions the
-Debian/Ubuntu packages and rootless container image, then calls the verified HQ
-installer. It does not run the Mac setup or install Claude:
+Run the Linux bootstrap from the repository root. It installs the Debian/Ubuntu
+packages, builds the rootless runner image and applies the verified HQ release.
 
 ```sh
-sudo ./bootstrap.sh --mode server --bundle /path/to/bundle \
+sudo ./services/hq-server/bootstrap.sh --bundle /path/to/bundle \
   --private-url https://hq.private.example --dry-run
-sudo ./bootstrap.sh --mode server --bundle /path/to/bundle \
+sudo ./services/hq-server/bootstrap.sh --bundle /path/to/bundle \
   --private-url https://hq.private.example --activate
 ```
 
-`--activate` explicitly starts the loopback relay and memory timer and restarts
-the owner daemon. Omit it when preparing an update before a maintenance window.
-Normal `./bootstrap.sh` (or `--mode workstation`) retains the Mac workstation
-flow. Authentication and the existing private VPN/HTTPS route are prerequisites
-for using a fresh installation; the script never invents or imports credentials.
+With `--activate`, the installer starts the loopback relay and memory timer and
+restarts the owner daemon. Authentication and an existing private VPN/HTTPS
+route are prerequisites for using the installation.
 
 Use an existing Linux host with its private VPN/HTTPS route. The installer does
 not modify DNS, firewall, VPN, certificates, a reverse proxy or public listeners.
@@ -119,7 +116,7 @@ DBus address and Codex broker file (`/home/agent/.codex/auth.json`). They also p
 `HQ_PROJECTS_FILE=/home/agent/.local/state/hq/projects.json` and the release's
 `HQ_SKILLS_ROOT`. Existing credentials and the project registry are retained;
 credentials are provisioned separately, never packaged. The installed skills are
-therefore the verified release's skills even when an older dotfiles checkout
+therefore the verified release's skills even when an older source checkout
 exists on the host.
 `HQ_TEMPLATES_ROOT` similarly selects the release's verified onboarding templates.
 `HQ_CODEX_BINARY` pins the release's `codex/bin/codex`; Happier's independently
@@ -137,7 +134,7 @@ does not commit, push, contact a model, drain inboxes or run laptop scripts.
 Obsidian is the owner-facing knowledge UI. Continuous file synchronization with
 desktop and phone uses the separate [Obsidian Headless service](../obsidian-sync/README.md).
 Happier retains Work, Research and Ordinary chats and settings; it no longer hosts a wiki
-editor or graph. The Mac's Git routine archives snapshots with push only.
+editor or graph. A separate workstation can archive the vault to Git.
 
 Data-root ownership is set to the unprivileged daemon user. This does not recurse
 through existing datasets or replace their permissions. Release installation
@@ -155,7 +152,7 @@ The initial implementation is tested against temporary root filesystems.
 A clean VPS installation and restored-backup drill must still be exercised
 before claiming reproducibility across hosts.
 
-Focused checks from the dotfiles root:
+Focused checks from the repository root
 
 ```sh
 (cd core && go test ./serversetup)

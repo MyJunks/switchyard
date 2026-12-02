@@ -14,7 +14,7 @@ import (
 
 func TestWorkspaceContextCommandsCheckAndRepair(t *testing.T) {
 	root := lsFixture(t)
-	m, err := workspace.New(root, workspace.WithProjectSync(func() {}), workspace.WithWarnings(io.Discard))
+	m, err := workspace.New(root, workspace.WithWarnings(io.Discard))
 	if err != nil {
 		t.Fatal(err)
 	}

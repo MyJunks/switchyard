@@ -3,27 +3,17 @@
 .env.*
 *credentials*
 *secret*
-!shell/50-secrets.zsh
-!core/secret/
-!core/secret/**
-!core/internal/cli/secret.go
-shell/local.zsh
 
 # Generated local artifacts
 .DS_Store
 logs/
 *.log
 *.bak
-.zshrc-*.txt
 __pycache__/
 output/
 
 # Locally built binaries; sources stay tracked
 bin/
-tools/status-tui/status-tui
-
-# server-only shell env (not synced to Mac)
-shell/*.local.zsh
 
 # Documentation and AI session docs stay local; repo is code and functionality only
 docs/

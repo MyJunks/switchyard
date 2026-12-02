@@ -1,4 +1,4 @@
-// Command hq is the entry point of the personal setup.
+// Command hq is the entry point for the Switchyard backend.
 //
 // It does nothing itself: it hands the command tree to fang, which renders
 // help, errors and --version. All behaviour lives in internal/cli and world.

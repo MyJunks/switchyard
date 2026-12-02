@@ -75,11 +75,7 @@ type Manager struct {
 	worktrees string
 	vault     string
 	now       func() time.Time
-	// syncProjects refreshes the editor's project list after the pool changes.
-	// It is a field rather than a direct call so tests do not rewrite the real
-	// VS Code configuration of whoever runs them.
-	syncProjects func()
-	warnings     io.Writer
+	warnings  io.Writer
 }
 
 // Option customises a Manager.
@@ -93,11 +89,6 @@ func WithVault(path string) Option {
 // WithClock overrides the clock, so tests can age a workspace deterministically.
 func WithClock(now func() time.Time) Option {
 	return func(m *Manager) { m.now = now }
-}
-
-// WithProjectSync overrides the editor project-list refresh.
-func WithProjectSync(fn func()) Option {
-	return func(m *Manager) { m.syncProjects = fn }
 }
 
 // WithWarnings selects where non-blocking context warnings are reported.
@@ -125,10 +116,6 @@ func New(root string, opts ...Option) (*Manager, error) {
 	}
 	for _, opt := range opts {
 		opt(m)
-	}
-	if m.syncProjects == nil {
-		// Best effort: an unavailable editor config must not fail pool changes.
-		m.syncProjects = func() { _ = m.SyncEditorProjects() }
 	}
 	return m, nil
 }

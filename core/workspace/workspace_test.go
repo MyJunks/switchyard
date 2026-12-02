@@ -49,7 +49,6 @@ func newFixture(t *testing.T) (*Manager, string) {
 
 	manager, err := New(root,
 		WithVault(filepath.Join(root, "vault")),
-		WithProjectSync(func() {}),
 	)
 	if err != nil {
 		t.Fatalf("New: %v", err)

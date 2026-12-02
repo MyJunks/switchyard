@@ -134,8 +134,6 @@ func (m *Manager) StartWithRequestID(company, product, repo, task, requestID str
 	if err != nil {
 		return w, fmt.Errorf("worktree создан в %s; контекст требует исправления: %w", w.Path, err)
 	}
-
-	m.syncProjects()
 	return w, nil
 }
 

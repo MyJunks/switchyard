@@ -31,7 +31,7 @@ fill the card. Current source outranks stale design docs; record discrepancies.
 | `## Stack` | Manifest/runtime versions, framework, important deps, DB |
 | `## Commands` | Actual Make targets first, then existing package scripts |
 | `## Key files` | Real entry/config/handler/test paths, about 5–10 files |
-| `## Local dev` | Required variable names, actual ports, applicable dev-stack services |
+| `## Local dev` | Required variable names, actual ports, applicable shared infrastructure |
 | `## Env contract` | Existing rules and documented variable names, no values |
 | `## Non-obvious patterns` | Source-backed conventions and the user's knowledge |
 | `## Boundaries` | Existing explicit rules and human decisions |
@@ -43,9 +43,8 @@ fill the card. Current source outranks stale design docs; record discrepancies.
 - If Makefile or a useful target is absent, propose a separate change. Only
   implement it when the user has authorized that work; card filling alone is
   not authorization. Preserve `## Testing contract`.
-- A `DATABASE_URL` reference alone does not prove which DB is used. If the
-  shared infra is appropriate, suggest `dev-stack connect` and `dev-stack doctor`.
-  Do not execute connect here: it writes `.envrc` and may create a database.
+- Verify the actual database and shared infrastructure before documenting
+  either requirement.
 - Do not add a Conventions snippet section: the current template has
   `## Non-obvious patterns`. Preserve existing useful custom content.
 

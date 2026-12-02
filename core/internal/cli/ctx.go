@@ -6,6 +6,7 @@ import (
 
 	"github.com/Gerc0g/dotfiles/core/internal/ui"
 	"github.com/Gerc0g/dotfiles/core/workspace"
+	"github.com/Gerc0g/dotfiles/core/world"
 	"github.com/spf13/cobra"
 )
 
@@ -31,7 +32,7 @@ func newCtxCmd() *cobra.Command {
 				dir = cwd
 			}
 
-			root, err := worldRoot()
+			root, err := world.Root()
 			if err != nil {
 				return err
 			}
